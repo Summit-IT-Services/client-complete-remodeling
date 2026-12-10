@@ -267,9 +267,9 @@
         const s = +c.dataset.start, e = +c.dataset.end;
         const fade = 0.05;
         let o = 0;
+        if (p >= s) active = idx;
         if (p >= s && p <= e) {
           o = Math.min(1, (p - s) / fade + (idx === 0 ? 1 : 0), (e - p) / fade);
-          active = idx;
         }
         if (idx === 0 && p < s) o = 1;
         o = clamp(o * (idx === 0 ? ease : 1));
