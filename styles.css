@@ -573,7 +573,7 @@ h2 em, .cta h2 em {
 .section__head .eyebrow::before, .section__head .eyebrow::after { content: ""; width: 28px; height: 1px; background: var(--gold); opacity: .7; }
 
 /* ---------- Cinematic frame sequence ---------- */
-.cine { position: relative; height: 420vh; background: #050f1e; }
+.cine { position: relative; height: 300vh; background: #050f1e; }
 .cine__sticky { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; display: flex; align-items: center; }
 .cine__frame {
   position: absolute; inset: 0;
@@ -611,7 +611,7 @@ html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-stopped { overflow: hidden; }
 
 @media (max-width: 640px) {
-  .cine { height: 340vh; }
+  .cine { height: 240vh; }
   .cine__ui { align-self: flex-end; padding-bottom: 150px; }
   .cine__captions { min-height: 270px; }
   .cine__cap { top: auto; bottom: 0; }

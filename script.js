@@ -12,7 +12,7 @@
   /* Smooth scroll (Lenis) */
   let lenis = null;
   if (window.Lenis && !reduceMotion) {
-    lenis = new window.Lenis({ duration: 1.15, easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)) });
+    lenis = new window.Lenis({ lerp: 0.16, wheelMultiplier: 1.15, smoothWheel: true });
     const raf = (t) => { lenis.raf(t); requestAnimationFrame(raf); };
     requestAnimationFrame(raf);
     document.addEventListener("click", (e) => {
@@ -198,7 +198,8 @@
       const img = new Image();
       img.decoding = "async";
       img.src = src(i);
-      img.onload = () => { frames[i] = img; if (lastDrawn === -1 || Math.abs(i - target) < Math.abs(lastDrawn - target)) lastDrawn = -2; };
+      const ready = () => { frames[i] = img; if (Math.abs(i - Math.round(current)) < Math.abs(lastDrawn - Math.round(current))) lastDrawn = -2; };
+      img.onload = () => (img.decode ? img.decode().then(ready, ready) : ready());
     };
     const startLoading = () => {
       if (started) return;
@@ -219,7 +220,7 @@
     new IntersectionObserver(([e]) => { if (e.isIntersecting) startLoading(); }, { rootMargin: "150% 0px" }).observe(cine);
 
     const size = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       canvas.width = Math.round(canvas.clientWidth * dpr);
       canvas.height = Math.round(canvas.clientHeight * dpr);
       lastDrawn = -2;
@@ -282,13 +283,17 @@
       bar.style.transform = `scaleX(${p})`;
     };
 
+    let lastY = -1;
     const loop = () => {
-      current += (target - current) * (reduceMotion ? 1 : 0.18);
+      // read scroll position every frame so the sequence stays in sync with smooth scrolling
+      if (window.scrollY !== lastY) { lastY = window.scrollY; update(); }
+      const diff = target - current;
+      current = Math.abs(diff) < 0.5 || reduceMotion ? target : current + diff * 0.45;
       const i = Math.round(current);
       if (i !== lastDrawn) draw(i);
       requestAnimationFrame(loop);
     };
-    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", () => { lastY = -1; });
     update();
     requestAnimationFrame(loop);
   }
