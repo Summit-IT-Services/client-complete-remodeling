@@ -25,10 +25,18 @@
       lenis.scrollTo(id === "#home" ? 0 : target, { offset: -72 });
     });
   }
+  // Lock background scrolling without touching overflow (changing overflow resets the scroll position)
+  let scrollLocked = false;
   const lockScroll = (on) => {
-    document.body.classList.toggle("no-scroll", on);
+    scrollLocked = on;
+    document.documentElement.classList.toggle("no-scroll", on);
     if (lenis) on ? lenis.stop() : lenis.start();
   };
+  const blockScroll = (e) => {
+    if (scrollLocked && !e.target.closest(".nav")) e.preventDefault();
+  };
+  window.addEventListener("wheel", blockScroll, { passive: false });
+  window.addEventListener("touchmove", blockScroll, { passive: false });
 
   /* Split section headings into words */
   $$(".section__head h2, .about__text h2, .quote__intro h2, .contact__info h2, .area h2, .cta h2").forEach((h) => {
@@ -120,7 +128,7 @@
   const nav = $("#nav");
   const backdrop = document.createElement("div");
   backdrop.className = "nav-backdrop";
-  document.body.appendChild(backdrop);
+  header.insertBefore(backdrop, header.firstChild);
   const setNav = (open) => {
     nav.classList.toggle("is-open", open);
     backdrop.classList.toggle("is-open", open);

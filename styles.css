@@ -35,7 +35,6 @@ body {
   -webkit-font-smoothing: antialiased;
   overflow-x: clip;
 }
-body.no-scroll { overflow: hidden; }
 img { max-width: 100%; display: block; }
 a { color: inherit; text-decoration: none; }
 button { font: inherit; cursor: pointer; }
@@ -210,6 +209,7 @@ a.topbar__item:hover { color: var(--gold-2); }
 .stat i { font-size: 1.4rem; color: var(--gold); margin-bottom: 10px; }
 .stat strong { font-family: var(--head); font-size: clamp(1.8rem, 3vw, 2.4rem); color: var(--navy); line-height: 1.1; }
 .stat > span { color: var(--muted); font-size: .9rem; }
+.stat strong, .stat strong .count { font-family: var(--head); font-size: clamp(1.8rem, 3vw, 2.4rem); font-weight: 800; color: var(--navy); line-height: 1.1; }
 
 /* ---------- Sections ---------- */
 .section { padding: clamp(70px, 10vw, 120px) 0; }
@@ -608,7 +608,6 @@ h2 em, .cta h2 em {
 /* Lenis smooth scroll */
 html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
-.lenis.lenis-stopped { overflow: hidden; }
 
 @media (max-width: 640px) {
   .cine { height: 240vh; }
@@ -631,4 +630,24 @@ html.lenis, html.lenis body { height: auto; }
 .about__img img { box-shadow: none; border-radius: 0; }
 @media (max-width: 640px) {
   .eyebrow { letter-spacing: .1em; font-size: .74rem; }
+}
+
+/* ---------- Mobile menu fixes ---------- */
+.nav__contact { display: none; }
+@media (max-width: 920px) {
+  /* backdrop-filter would trap the fixed menu inside the header box */
+  .header { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(255,255,255,.98); }
+  .nav { overflow-y: auto; overscroll-behavior: contain; padding-top: 96px; }
+  .nav::before {
+    content: "Menu"; position: absolute; top: 34px; left: 26px;
+    font-family: var(--head); font-weight: 700; font-size: .75rem; letter-spacing: .18em; text-transform: uppercase; color: var(--gold-dark);
+  }
+  .nav a:not(.btn) { display: flex; align-items: center; justify-content: space-between; }
+  .nav a:not(.btn)::before { content: "\f054"; order: 2; font-family: "Font Awesome 6 Free"; font-weight: 900; font-size: .7rem; color: var(--gold); }
+  .nav a.is-active { color: var(--blue); }
+  .nav__cta { width: 100%; }
+  .nav__contact { display: grid; gap: 14px; margin-top: auto; padding-top: 28px; font-size: .92rem; }
+  .nav__contact a, .nav__contact span { display: flex; justify-content: flex-start !important; align-items: center; gap: 12px; color: var(--navy); font-weight: 600; border: 0 !important; padding: 0 !important; opacity: 1 !important; transform: none !important; font-size: .92rem !important; }
+  .nav__contact a::before, .nav__contact a::after { display: none !important; }
+  .nav__contact i { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--bg-alt); color: var(--blue); font-size: .85rem; }
 }
