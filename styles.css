@@ -580,7 +580,7 @@ h2 em, .cta h2 em {
   clip-path: inset(var(--inset-y, 9vh) var(--inset-x, 7vw) round var(--r, 28px));
   will-change: clip-path;
 }
-.cine__canvas { width: 100%; height: 100%; display: block; transform: scale(var(--zoom, 1.08)); will-change: transform; background: #0b1f3a url("assets/frames/f001.webp") center / cover; }
+.cine__canvas { width: 100%; height: 100%; display: block; transform: scale(var(--zoom, 1.08)); will-change: transform; background: #0b1f3a url("assets/frames/m/f001.webp") center / cover; }
 .cine__shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(5,15,30,.82) 0%, rgba(5,15,30,.45) 45%, rgba(5,15,30,0) 75%), linear-gradient(0deg, rgba(5,15,30,.6), transparent 35%); opacity: var(--shade, 0); }
 .cine__ui { position: relative; z-index: 2; color: #fff; }
 .cine__eyebrow { opacity: var(--shade, 0); }
@@ -650,4 +650,27 @@ html.lenis, html.lenis body { height: auto; }
   .nav__contact a, .nav__contact span { display: flex; justify-content: flex-start !important; align-items: center; gap: 12px; color: var(--navy); font-weight: 600; border: 0 !important; padding: 0 !important; opacity: 1 !important; transform: none !important; font-size: .92rem !important; }
   .nav__contact a::before, .nav__contact a::after { display: none !important; }
   .nav__contact i { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--bg-alt); color: var(--blue); font-size: .85rem; }
+}
+
+/* ---------- Audit fixes: tap targets and narrow screens ---------- */
+.btn--block { white-space: normal; text-align: center; }
+.contact__list a { display: inline-block; padding: 12px 0; margin: -12px 0; }
+@media (max-width: 920px) {
+  .topbar__item { padding: 8px 0; margin: -8px 0; }
+  .footer ul a { display: inline-block; padding: 6px 0; margin: -6px 0; }
+}
+@media (max-width: 360px) {
+  .hero__badges { grid-template-columns: 1fr; }
+  .brand__text small { letter-spacing: .1em; }
+}
+
+/* ---------- Audit fixes: tablet about photo, small-phone top bar ---------- */
+.show-xs { display: none; }
+.topbar__item { white-space: nowrap; }
+@media (max-width: 920px) {
+  .about__media { margin-inline: auto; width: 100%; }
+}
+@media (max-width: 400px) {
+  .hide-xs { display: none; }
+  .show-xs { display: inline; }
 }

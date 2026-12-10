@@ -191,7 +191,9 @@
     const ctx = canvas.getContext("2d");
     const frameEl = $("#cineFrame");
     const total = +canvas.dataset.frames;
-    const path = canvas.dataset.path;
+    // phones and small tablets get lighter 854px frames, larger screens 1280px
+    const small = Math.min(innerWidth, screen.width || innerWidth) <= 820;
+    const path = canvas.dataset.path + (small ? "m/f" : "d/f");
     const src = (i) => `${path}${String(i + 1).padStart(3, "0")}.webp`;
     const frames = new Array(total);
     const caps = $$(".cine__cap", cine);
@@ -200,58 +202,72 @@
     let started = false;
     let current = 0;
     let target = 0;
-    let lastDrawn = -1;
+    let lastPos = -1;
+    let needsDraw = true;
 
     const load = (i) => {
       const img = new Image();
       img.decoding = "async";
       img.src = src(i);
-      const ready = () => { frames[i] = img; if (Math.abs(i - Math.round(current)) < Math.abs(lastDrawn - Math.round(current))) lastDrawn = -2; };
+      const ready = () => {
+        frames[i] = img;
+        if (Math.abs(i - current) < 3 || lastPos < 0) needsDraw = true;
+      };
       img.onload = () => (img.decode ? img.decode().then(ready, ready) : ready());
     };
     const startLoading = () => {
       if (started) return;
       started = true;
-      load(0);
-      // load a coarse pass first so scrubbing works quickly, then fill in
+      // coarse pass first so the whole sequence can be scrubbed quickly, then fill in every frame
       const order = [];
-      for (let step of [8, 4, 2, 1]) for (let i = 0; i < total; i += step) if (!order.includes(i)) order.push(i);
+      const seen = new Set();
+      for (const step of [16, 8, 4, 2, 1]) {
+        for (let i = 0; i < total; i += step) if (!seen.has(i)) { seen.add(i); order.push(i); }
+      }
       let k = 0;
       const next = () => {
-        const batch = order.slice(k, k + 6);
-        k += 6;
-        batch.forEach(load);
-        if (k < order.length) setTimeout(next, 60);
+        order.slice(k, k + 8).forEach(load);
+        k += 8;
+        if (k < order.length) setTimeout(next, 40);
       };
       next();
     };
-    new IntersectionObserver(([e]) => { if (e.isIntersecting) startLoading(); }, { rootMargin: "150% 0px" }).observe(cine);
+    new IntersectionObserver(([e]) => { if (e.isIntersecting) startLoading(); }, { rootMargin: "200% 0px" }).observe(cine);
 
     const size = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       canvas.width = Math.round(canvas.clientWidth * dpr);
       canvas.height = Math.round(canvas.clientHeight * dpr);
-      lastDrawn = -2;
+      ctx.imageSmoothingQuality = "high";
+      needsDraw = true;
     };
     window.addEventListener("resize", size);
     size();
 
-    const nearest = (i) => {
+    const nearestLoaded = (i) => {
       for (let d = 0; d < total; d++) {
         if (frames[i - d]) return i - d;
         if (frames[i + d]) return i + d;
       }
       return -1;
     };
-    const draw = (i) => {
-      const n = nearest(i);
-      if (n < 0) return;
-      const img = frames[n];
+    const paint = (img, alpha) => {
       const cw = canvas.width, ch = canvas.height;
       const s = Math.max(cw / img.naturalWidth, ch / img.naturalHeight);
       const w = img.naturalWidth * s, h = img.naturalHeight * s;
+      ctx.globalAlpha = alpha;
       ctx.drawImage(img, (cw - w) / 2, (ch - h) / 2, w, h);
-      lastDrawn = n;
+      ctx.globalAlpha = 1;
+    };
+    // draw a fractional position: blend frame i into frame i+1 so motion is continuous between frames
+    const draw = (pos) => {
+      const i = Math.min(total - 1, Math.floor(pos));
+      const t = pos - i;
+      const a = nearestLoaded(i);
+      if (a < 0) return;
+      paint(frames[a], 1);
+      if (a === i && t > 0.02 && frames[i + 1]) paint(frames[i + 1], t);
+      lastPos = pos;
     };
     const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
     const mobile = () => innerWidth <= 640;
@@ -296,9 +312,8 @@
       // read scroll position every frame so the sequence stays in sync with smooth scrolling
       if (window.scrollY !== lastY) { lastY = window.scrollY; update(); }
       const diff = target - current;
-      current = Math.abs(diff) < 0.5 || reduceMotion ? target : current + diff * 0.45;
-      const i = Math.round(current);
-      if (i !== lastDrawn) draw(i);
+      current = Math.abs(diff) < 0.01 || reduceMotion ? target : current + diff * 0.35;
+      if (needsDraw || Math.abs(current - lastPos) > 0.004) { needsDraw = false; draw(current); }
       requestAnimationFrame(loop);
     };
     window.addEventListener("resize", () => { lastY = -1; });
