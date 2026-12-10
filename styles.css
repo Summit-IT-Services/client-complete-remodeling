@@ -209,7 +209,7 @@ a.topbar__item:hover { color: var(--gold-2); }
 .stat + .stat::before { content: ""; position: absolute; left: 0; top: 24%; bottom: 24%; width: 1px; background: var(--line); }
 .stat i { font-size: 1.4rem; color: var(--gold); margin-bottom: 10px; }
 .stat strong { font-family: var(--head); font-size: clamp(1.8rem, 3vw, 2.4rem); color: var(--navy); line-height: 1.1; }
-.stat span { color: var(--muted); font-size: .9rem; }
+.stat > span { color: var(--muted); font-size: .9rem; }
 
 /* ---------- Sections ---------- */
 .section { padding: clamp(70px, 10vw, 120px) 0; }
