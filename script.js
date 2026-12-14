@@ -466,7 +466,7 @@
       ];
       lastBody = lines.join("\n");
       const subject = `Quote request: ${d.get("service")} - ${d.get("name")}`;
-      window.location.href = `mailto:remodelingservices1002@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lastBody)}`;
+      window.location.href = `mailto:info@completeremodelling.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lastBody)}`;
       success.hidden = false;
       success.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "nearest" });
     });
