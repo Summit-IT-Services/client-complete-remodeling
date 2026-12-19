@@ -184,141 +184,70 @@
   }, { threshold: 0.6 });
   $$(".count").forEach((el) => countObs.observe(el));
 
-  /* Cinematic frame sequence, scrubbed by scroll */
+  /* Scroll story: a mountain home drawn in code, blueprint -> framing -> finished at dusk (assets/story.js) */
   const cine = $("#showcase");
-  const canvas = $("#cineCanvas");
-  if (cine && canvas) {
-    const ctx = canvas.getContext("2d");
+  const scene = $("#cineScene");
+  if (cine && scene && window.CRStory) {
+    const story = window.CRStory.build(scene);
     const frameEl = $("#cineFrame");
-    const total = +canvas.dataset.frames;
-    // phones and small tablets get lighter 854px frames, larger screens 1280px
-    const small = Math.min(innerWidth, screen.width || innerWidth) <= 820;
-    const path = canvas.dataset.path + (small ? "m/f" : "d/f");
-    const src = (i) => `${path}${String(i + 1).padStart(3, "0")}.webp`;
-    const frames = new Array(total);
     const caps = $$(".cine__cap", cine);
     const bar = $("#cineBar");
     const num = $("#cineNum");
-    let started = false;
-    let current = 0;
-    let target = 0;
-    let lastPos = -1;
-    let needsDraw = true;
-
-    const load = (i) => {
-      const img = new Image();
-      img.decoding = "async";
-      img.src = src(i);
-      const ready = () => {
-        frames[i] = img;
-        if (Math.abs(i - current) < 3 || lastPos < 0) needsDraw = true;
-      };
-      img.onload = () => (img.decode ? img.decode().then(ready, ready) : ready());
-    };
-    const startLoading = () => {
-      if (started) return;
-      started = true;
-      // coarse pass first so the whole sequence can be scrubbed quickly, then fill in every frame
-      const order = [];
-      const seen = new Set();
-      for (const step of [16, 8, 4, 2, 1]) {
-        for (let i = 0; i < total; i += step) if (!seen.has(i)) { seen.add(i); order.push(i); }
-      }
-      let k = 0;
-      const next = () => {
-        order.slice(k, k + 8).forEach(load);
-        k += 8;
-        if (k < order.length) setTimeout(next, 40);
-      };
-      next();
-    };
-    new IntersectionObserver(([e]) => { if (e.isIntersecting) startLoading(); }, { rootMargin: "200% 0px" }).observe(cine);
-
-    const size = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-      canvas.width = Math.round(canvas.clientWidth * dpr);
-      canvas.height = Math.round(canvas.clientHeight * dpr);
-      ctx.imageSmoothingQuality = "high";
-      needsDraw = true;
-    };
-    window.addEventListener("resize", size);
-    size();
-
-    const nearestLoaded = (i) => {
-      for (let d = 0; d < total; d++) {
-        if (frames[i - d]) return i - d;
-        if (frames[i + d]) return i + d;
-      }
-      return -1;
-    };
-    const paint = (img, alpha) => {
-      const cw = canvas.width, ch = canvas.height;
-      const s = Math.max(cw / img.naturalWidth, ch / img.naturalHeight);
-      const w = img.naturalWidth * s, h = img.naturalHeight * s;
-      ctx.globalAlpha = alpha;
-      ctx.drawImage(img, (cw - w) / 2, (ch - h) / 2, w, h);
-      ctx.globalAlpha = 1;
-    };
-    // draw a fractional position: blend frame i into frame i+1 so motion is continuous between frames
-    const draw = (pos) => {
-      const i = Math.min(total - 1, Math.floor(pos));
-      const t = pos - i;
-      const a = nearestLoaded(i);
-      if (a < 0) return;
-      paint(frames[a], 1);
-      if (a === i && t > 0.02 && frames[i + 1]) paint(frames[i + 1], t);
-      lastPos = pos;
-    };
     const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
     const mobile = () => innerWidth <= 640;
+    let target = 0, current = 0, drawn = -1, lastY = -1, running = false;
 
     const update = () => {
       const r = cine.getBoundingClientRect();
-      const p = clamp(-r.top / (r.height - innerHeight));
-      target = p * (total - 1);
-
-      // intro: framed card expands to full bleed
-      const intro = clamp(p / 0.12);
-      const ease = 1 - Math.pow(1 - intro, 3);
-      frameEl.style.setProperty("--inset-x", `${(1 - ease) * (mobile() ? 4 : 7)}vw`);
-      frameEl.style.setProperty("--inset-y", `${(1 - ease) * (mobile() ? 6 : 9)}vh`);
-      frameEl.style.setProperty("--r", `${(1 - ease) * 28}px`);
-      canvas.style.setProperty("--zoom", (1.08 - ease * 0.08).toFixed(4));
-      cine.style.setProperty("--shade", ease.toFixed(3));
-
-      // captions
+      const vh = innerHeight;
+      const p = clamp(-r.top / (r.height - vh));
+      // story clock: the first lines draw while the card scrolls in, so it never arrives empty; the rest plays while pinned
+      const LEAD = 0.6, PRE = 0.1;
+      const sp = r.top > 0 ? PRE * clamp((LEAD * vh - r.top) / (LEAD * vh)) : PRE + (1 - PRE) * p;
+      target = sp;
+      // intro: the framed card opens to full bleed
+      const intro = 1 - Math.pow(1 - clamp(p / 0.1), 3);
+      frameEl.style.setProperty("--inset-x", `${(1 - intro) * (mobile() ? 4 : 7)}vw`);
+      frameEl.style.setProperty("--inset-y", `${(1 - intro) * (mobile() ? 6 : 9)}vh`);
+      frameEl.style.setProperty("--r", `${(1 - intro) * 28}px`);
+      scene.style.setProperty("--zoom", (1.06 - intro * 0.06).toFixed(4));
+      cine.style.setProperty("--shade", intro.toFixed(3));
+      // captions: one at a time; the first waits until the card is open
       let active = 0;
       caps.forEach((c, idx) => {
-        const s = +c.dataset.start, e = +c.dataset.end;
-        const fade = 0.05;
-        let o = 0;
-        if (p >= s) active = idx;
-        if (p >= s && p <= e) {
-          o = Math.min(1, (p - s) / fade + (idx === 0 ? 1 : 0), (e - p) / fade);
-        }
-        if (idx === 0 && p < s) o = 1;
-        o = clamp(o * (idx === 0 ? ease : 1));
-        const y = (1 - o) * (p > e ? -30 : 30);
-        c.style.opacity = o;
-        c.style.transform = `translateY(${y}px)`;
+        const s = +c.dataset.start, e = +c.dataset.end, f = 0.045;
+        if (sp >= s) active = idx;
+        let o = clamp(Math.min((sp - s) / f + (idx === 0 ? 1 : 0), (e - sp) / f));
+        if (idx === 0) o = Math.min(o, clamp((intro - 0.55) / 0.45));
+        const y = (1 - o) * (sp > e ? -26 : 26);
+        c.style.opacity = o.toFixed(3);
+        c.style.transform = `translateY(${y.toFixed(1)}px)`;
         c.style.pointerEvents = o > 0.5 ? "auto" : "none";
+        c.setAttribute("aria-hidden", o < 0.5 ? "true" : "false");
       });
       num.textContent = String(active + 1).padStart(2, "0");
-      bar.style.transform = `scaleX(${p})`;
+      bar.style.transform = `scaleX(${p.toFixed(4)})`;
     };
 
-    let lastY = -1;
     const loop = () => {
-      // read scroll position every frame so the sequence stays in sync with smooth scrolling
+      if (!running) return;
       if (window.scrollY !== lastY) { lastY = window.scrollY; update(); }
-      const diff = target - current;
-      current = Math.abs(diff) < 0.01 || reduceMotion ? target : current + diff * 0.35;
-      if (needsDraw || Math.abs(current - lastPos) > 0.004) { needsDraw = false; draw(current); }
+      // Lenis already smooths the wheel; a light follow keeps touch and keyboard scrolling soft without lag
+      current = reduceMotion ? target : current + (target - current) * 0.42;
+      if (Math.abs(target - current) < 0.0004) current = target;
+      if (Math.abs(current - drawn) > 0.0002) { story.update(current); drawn = current; }
       requestAnimationFrame(loop);
     };
-    window.addEventListener("resize", () => { lastY = -1; });
+    // only animate while the section is on screen
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !running) { running = true; lastY = -1; requestAnimationFrame(loop); }
+      else if (!e.isIntersecting) running = false;
+    }, { rootMargin: "100px 0px" }).observe(cine);
+    window.addEventListener("resize", () => { story.layout(); lastY = -1; drawn = -1; });
     update();
-    requestAnimationFrame(loop);
+    current = target;
+    story.update(current);
+    drawn = current;
   }
 
   /* Gallery filter */

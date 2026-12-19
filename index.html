@@ -19,7 +19,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500;1,600&family=Inter:wght@400;500;600&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
   <link rel="preload" as="image" href="assets/img/hero-poster.jpg">
-  <link rel="stylesheet" href="styles.css?v=5">
+  <link rel="stylesheet" href="styles.css?v=7">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -30,7 +30,7 @@
     "image": "https://completeremodelling.com/assets/logo.png",
     "telephone": "+1-970-409-8464",
     "email": "info@completeremodelling.com",
-    "areaServed": ["Breckenridge, CO", "Frisco, CO", "Dillon, CO", "Silverthorne, CO", "Keystone, CO", "Copper Mountain, CO", "Blue River, CO", "Summit County, CO"],
+    "areaServed": ["Breckenridge, CO", "Frisco, CO", "Dillon, CO", "Silverthorne, CO", "Keystone, CO", "Copper Mountain, CO", "Blue River, CO", "Montezuma, CO", "Idaho Springs, CO", "Summit County, CO"],
     "openingHoursSpecification": {
       "@type": "OpeningHoursSpecification",
       "dayOfWeek": ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],
@@ -99,7 +99,7 @@
       </video>
       <div class="hero__overlay"></div>
       <div class="container hero__content">
-        <p class="eyebrow hero__anim" style="--d:.1s"><i class="fa-solid fa-mountain-sun"></i> Serving Summit County, Colorado for 5+ years</p>
+        <p class="eyebrow hero__anim" style="--d:.1s"><i class="fa-solid fa-mountain-sun"></i> <span class="hide-xs">Serving Summit County, Colorado for 5+ years</span><span class="show-xs">Summit County, CO &middot; 5+ years</span></p>
         <h1 class="hero__title">
           <span class="hero__line"><span style="--d:.25s">Built right.</span></span>
           <span class="hero__line"><span style="--d:.4s">Finished <em class="gold-text">complete.</em></span></span>
@@ -130,7 +130,7 @@
         </div>
         <div class="stat reveal" style="--d:.1s">
           <i class="fa-solid fa-clock"></i>
-          <strong><span class="count" data-to="24">0</span>/7</strong>
+          <strong>24/7</strong>
           <span>Open for calls and emergencies</span>
         </div>
         <div class="stat reveal" style="--d:.2s">
@@ -147,10 +147,10 @@
     </section>
 
     <!-- Cinematic scroll showcase (frame sequence) -->
-    <section class="cine" id="showcase" aria-label="Step inside a finished remodel">
+    <section class="cine" id="showcase" aria-label="From plan to finished mountain home">
       <div class="cine__sticky">
         <div class="cine__frame" id="cineFrame">
-          <canvas class="cine__canvas" id="cineCanvas" data-frames="240" data-path="assets/frames/" aria-hidden="true"></canvas>
+          <svg class="cine__scene" id="cineScene" aria-hidden="true" focusable="false"></svg>
           <div class="cine__shade"></div>
         </div>
         <div class="container cine__ui">
@@ -158,15 +158,15 @@
           <div class="cine__captions">
             <div class="cine__cap" data-start="0" data-end=".32">
               <h2>Designed around <em>how you live.</em></h2>
-              <p>Open layouts, natural light and finishes chosen for real mountain life.</p>
+              <p>Every project starts with a clear plan, drawn around your home, your budget and real mountain life.</p>
             </div>
             <div class="cine__cap" data-start=".36" data-end=".64">
               <h2>Built by <em>true craftsmen.</em></h2>
-              <p>Every beam, cabinet and tile set with precision, on schedule.</p>
+              <p>Solid framing, square walls and every window set with precision, on schedule.</p>
             </div>
             <div class="cine__cap" data-start=".68" data-end="1.1">
               <h2>Finished to <em>perfection.</em></h2>
-              <p>Stone counters, custom lighting and details you'll notice every day.</p>
+              <p>Warm light, clean lines and details you'll notice every day.</p>
               <a href="#quote" class="btn btn--gold">Start your project <i class="fa-solid fa-arrow-right"></i></a>
             </div>
           </div>
@@ -404,10 +404,10 @@
       <div class="area__bg" aria-hidden="true"></div>
       <div class="container area__inner reveal">
         <p class="eyebrow eyebrow--light"><i class="fa-solid fa-location-dot"></i> Service area</p>
-        <h2>Proudly serving all of <em>Summit County</em></h2>
+        <h2>Proudly serving <em>Summit County</em> &amp; Idaho Springs</h2>
         <ul class="towns">
           <li>Breckenridge</li><li>Frisco</li><li>Dillon</li><li>Silverthorne</li>
-          <li>Keystone</li><li>Copper Mountain</li><li>Blue River</li><li>Montezuma</li>
+          <li>Keystone</li><li>Copper Mountain</li><li>Blue River</li><li>Montezuma</li><li>Idaho Springs</li>
         </ul>
         <p class="area__note">Not sure if we cover your area? <a href="tel:+19704098464">Give us a call</a>. We're happy to help.</p>
       </div>
@@ -427,7 +427,7 @@
             </a>
             <a class="mini-card" href="mailto:info@completeremodelling.com">
               <i class="fa-solid fa-envelope-open-text"></i>
-              <span><small>Email us</small><strong class="break">info@completeremodelling.com</strong></span>
+              <span><small>Email us</small><strong class="break">info@<wbr>completeremodelling.com</strong></span>
             </a>
             <div class="mini-card">
               <i class="fa-solid fa-clock"></i>
@@ -524,13 +524,13 @@
       <div class="container contact">
         <div class="contact__info reveal">
           <p class="eyebrow"><i class="fa-solid fa-headset"></i> Contact us</p>
-          <h2>We're here <em>24 hours</em> a day</h2>
+          <h2>We're here <em>24 hours</em> a&nbsp;day</h2>
           <p>Call any time for estimates, questions or plumbing emergencies.</p>
           <ul class="contact__list">
             <li><span class="ci"><i class="fa-solid fa-phone"></i></span><div><small>Phone</small><a href="tel:+19704098464">+1 (970) 409-8464</a></div></li>
-            <li><span class="ci"><i class="fa-solid fa-envelope"></i></span><div><small>Email</small><a class="break" href="mailto:info@completeremodelling.com">info@completeremodelling.com</a></div></li>
+            <li><span class="ci"><i class="fa-solid fa-envelope"></i></span><div><small>Email</small><a class="break" href="mailto:info@completeremodelling.com">info@<wbr>completeremodelling.com</a></div></li>
             <li><span class="ci"><i class="fa-solid fa-clock"></i></span><div><small>Hours</small><span>Open 24 hours, 7 days a week</span></div></li>
-            <li><span class="ci"><i class="fa-solid fa-map-location-dot"></i></span><div><small>Service area</small><span>Summit County, Colorado</span></div></li>
+            <li><span class="ci"><i class="fa-solid fa-map-location-dot"></i></span><div><small>Service area</small><span>Summit County &amp; Idaho Springs, Colorado</span></div></li>
           </ul>
         </div>
         <div class="contact__map reveal">
@@ -584,7 +584,7 @@
         <h4>Get in touch</h4>
         <ul class="footer__contact">
           <li><i class="fa-solid fa-phone"></i><a href="tel:+19704098464">(970) 409-8464</a></li>
-          <li><i class="fa-solid fa-envelope"></i><a class="break" href="mailto:info@completeremodelling.com">info@completeremodelling.com</a></li>
+          <li><i class="fa-solid fa-envelope"></i><a class="break" href="mailto:info@completeremodelling.com">info@<wbr>completeremodelling.com</a></li>
           <li><i class="fa-solid fa-clock"></i><span>Open 24/7</span></li>
           <li><i class="fa-solid fa-location-dot"></i><span>Summit County, CO</span></li>
         </ul>
@@ -614,6 +614,7 @@
   </div>
 
   <script src="assets/lenis.min.js"></script>
-  <script src="script.js?v=5"></script>
+  <script src="assets/story.js?v=6"></script>
+  <script src="script.js?v=6"></script>
 </body>
 </html>
